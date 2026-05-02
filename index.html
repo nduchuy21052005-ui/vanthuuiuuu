@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Be My Valentine? 💖</title>
+    <!-- Import Google Fonts lãng mạn -->
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Pacifico&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* RESET & BASE CUTE UI */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ffebee 0%, #fce4ec 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Vùng chứa Background thả tim lơ lửng */
+        #bg-hearts {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .heart-float {
+            position: absolute;
+            bottom: -10vh;
+            color: rgba(255, 105, 180, 0.4);
+            animation: floatUp 10s infinite linear;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+        }
+
+        .container {
+            z-index: 10;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        /* HIỆU ỨNG BAY LƠ LỬNG CỦA KHUNG POLAROID */
+        .polaroid-frame {
+            background: #ffffff;
+            padding: 15px 15px 40px 15px;
+            border-radius: 8px;
+            /* Đổ bóng dạng đèn neon phát sáng viền cho đẹp */
+            box-shadow: 0 10px 25px rgba(233, 30, 99, 0.2); 
+            animation: floatingPolaroid 4s ease-in-out infinite; /* Gọi hiệu ứng lơ lửng */
+            transition: all 0.3s;
+        }
+
+        /* Ảnh đứng yên màn ăn mừng (giảm lơ lửng cho khỏi hoa mắt) */
+        .static-polaroid {
+            transform: rotate(2deg);
+        }
+
+        @keyframes floatingPolaroid {
+            0% { transform: translateY(0px) rotate(-3deg); }
+            50% { transform: translateY(-12px) rotate(1deg); box-shadow: 0 20px 35px rgba(233, 30, 99, 0.4); }
+            100% { transform: translateY(0px) rotate(-3deg); }
+        }
+
+        /* CSS MỚI: BỐ CỤC KHUNG SLIDESHOW CHẠY TỪ 1 -> 3 ẢNH */
+        .slideshow-box {
+            width: 250px;
+            height: 250px;
+            position: relative;
+            border-radius: 4px;
+            overflow: hidden;
+            background: #fdfdfd; /* Màu chờ khi loading ảnh */
+        }
+
+        /* Thiết lập các thẻ <img> nằm chồng lên nhau hoàn hảo */
+        .slide-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0; 
+            left: 0;
+            opacity: 0; /* Ẩn đi mặc định */
+            transform: scale(1);
+            /* Kết hợp fadeIn cho Mờ ảnh sang ảnh kia (1.5s) VÀ Zoom nhè nhẹ (6s) */
+            transition: opacity 1.5s ease-in-out, transform 6s linear; 
+            z-index: 1;
+        }
+
+        /* Hình đang được gọi chạy -> Sẽ Mờ tỏ lên (Fade in) & Zoom bự lên */
+        .slide-img.active {
+            opacity: 1;
+            transform: scale(1.1); /* Effect romantic slow zoom */
+            z-index: 2;
+        }
+
+
+        /* TIÊU ĐỀ */
+        .title {
+            font-family: 'Pacifico', cursive;
+            font-size: 2.5rem;
+            color: #d81b60; 
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            margin: 10px 0 20px 0;
+        }
+
+        /* BUTTONS STYLING */
+        .buttons-wrapper {
+            display: flex; gap: 15px; justify-content: center; align-items: center; flex-wrap: wrap;
+        }
+
+        button {
+            border: none; padding: 12px 30px; font-size: 1.2rem; font-weight: bold; border-radius: 50px; cursor: pointer; transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        #btn-yes {
+            background: #ff4081; color: white; font-family: 'Quicksand', sans-serif; z-index: 20;
+        }
+
+        #btn-yes:hover {
+            background: #e91e63; transform: scale(1.1) translateY(-2px); box-shadow: 0 8px 20px rgba(233, 30, 99, 0.3);
+        }
+
+        #btn-no {
+            background: #f5f5f5; color: #757575;
+        }
+
+        /* VIEW KẾT QUẢ TỎ TÌNH T.CÔNG */
+        #success-view {
+            display: none; flex-direction: column; align-items: center; animation: fadeIn 1s ease forwards;
+        }
+
+        .success-polaroid img { width: 250px; height: 250px; object-fit: cover; border-radius: 4px; }
+        
+        .success-text {
+            font-family: 'Dancing Script', cursive; font-size: 3rem; color: #c2185b; margin-top: 15px; line-height: 1.2; text-shadow: 2px 2px #fff;
+        }
+
+        @keyframes fadeIn { 0% { opacity: 0; transform: scale(0.8); } 100% { opacity: 1; transform: scale(1); } }
+        
+        /* Hiệu ứng Mưa khi YES */
+        .rain-heart {
+            position: absolute; top: -10vh; animation: fallDown linear forwards; z-index: 50;
+        }
+
+        @keyframes fallDown { to { transform: translateY(110vh) rotate(360deg); } }
+        
+    </style>
+</head>
+<body>
+
+    <div id="bg-hearts"></div>
+
+    <!-- MÀN HÌNH 1: CÂU HỎI VỚI KHUNG ẢNH LUÂN CHUYỂN -->
+    <div id="question-view" class="container">
+        
+        <div class="polaroid-frame">
+            <!-- Khu vực gài luân phiên ảnh -->
+            <div class="slideshow-box">
+                <!-- 👉👉 ĐIỀN LINK VÀO BÊN TRONG thẻ <img src="..."> CỦA 3 ẢNH NÀY! -->
+                <img src="anh1.jpg" class="slide-img active" alt="Ảnh crush 1">
+                <img src="anh2.jpg" class="slide-img" alt="Ảnh crush 2">
+                <img src="anh3.jpg" class="slide-img" alt="Ảnh crush 3">
+                <!-- ============================================== -->
+            </div>
+        </div>
+
+        <h1 class="title">Would you be my valentine? 💖</h1>
+        
+        <div class="buttons-wrapper">
+            <button id="btn-yes" onclick="acceptLove()">Yes!!! 🥰</button>
+            <button id="btn-no" onclick="refuseLove()">No... 😏</button>
+        </div>
+    </div>
+
+
+    <!-- MÀN HÌNH 2: KHI NGƯỜI YÊU BẤM YES -->
+    <div id="success-view" class="container">
+        <!-- Khi thành công hiện khung ảnh đứng yên (static-polaroid) ko xài lơ lửng quá độ -->
+        <div class="polaroid-frame static-polaroid" style="animation: none;"> 
+            <!-- 👉 BẠN HÃY CHÈN LINK 1 ẢNH KẾT QUẢ Đẹp NHẤT Ở ĐÂY -->
+            <img style="width: 250px; height:250px; border-radius: 4px; object-fit: cover;" 
+                 src="anh4.jpg" 
+                 alt="Happy Cute couple">
+        </div>
+        <h1 class="success-text">Yayyy! Knew you would say yes!<br>I love you so much! 🥰💞</h1>
+    </div>
+
+
+    <script>
+        // === TÍNH NĂNG LUÂN PHIÊN HÌNH ẢNH (SLIDESHOW TỰ CHẠY MƯỢT MÀ) ===
+        const slides = document.querySelectorAll(".slide-img");
+        let currentSlide = 0; // index ban đầu
+
+        setInterval(() => {
+            // Loại bỏ Class 'active' ở ảnh đang đứng (làm cho nó Fade Out đi mất & dừng Scale)
+            slides[currentSlide].classList.remove("active");
+
+            // Tính vị trí Index bức ảnh tiếp theo theo logic vòng lặp: 0 -> 1 -> 2 -> quay về 0
+            currentSlide = (currentSlide + 1) % slides.length; 
+
+            // Cấp Class 'active' cho Ảnh Mới để kích hoạt CSS Transition -> Trượt mờ (Fade In) kết hợp từ từ phóng to siêu lãng mạn.
+            slides[currentSlide].classList.add("active");
+            
+        }, 3500); // 3500 mili giây (3.5s) chuyển 1 bức.
+
+        /* ------------------------------------------- */
+
+        /* JS Sinh Ra Các Heart bay mờảo dưới Background */
+        function createBackgroundHearts() {
+            const container = document.getElementById('bg-hearts');
+            const numHearts = 18; 
+            for(let i=0; i<numHearts; i++){
+                let heart = document.createElement('div');
+                heart.classList.add('heart-float');
+                heart.innerHTML = ['💕', '💖', '💗', '🌸', '✨'][Math.floor(Math.random() * 5)];
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = (Math.random() * 5 + 6) + 's';
+                heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+                heart.style.animationDelay = (Math.random() * 5) + 's';
+                container.appendChild(heart);
+            }
+        }
+        createBackgroundHearts();
+
+        /* JS Điều Hành Tương Tác Chọn YES & NO */
+        const btnNo = document.getElementById("btn-no");
+        const btnYes = document.getElementById("btn-yes");
+        const noTexts = [
+            "Bạn có chắc chưa? 🥺", "Hãy suy nghĩ lại đi mà 😭", "Đừng nhẫn tâm thế chứ 💔", 
+            "Cho thêm một cơ hội đó! 🥲", "Bấm Yes đi vợ ơiiiii 💕", "Cố chấp quá rồi đó!! 😤"
+        ];
+        
+        let clickCount = 0; 
+        function refuseLove() {
+            clickCount++;
+            if (clickCount < noTexts.length) { btnNo.innerText = noTexts[clickCount - 1]; } 
+            else { btnNo.innerText = "Chê hã, bùn ghê chời 💀"; }
+
+            // To Lên:
+            let newFontSize = 1.2 + clickCount * 0.4; 
+            let newPaddingY = 12 + clickCount * 6;  
+            let newPaddingX = 30 + clickCount * 10;
+            btnYes.style.fontSize = newFontSize + "rem";
+            btnYes.style.padding = `${newPaddingY}px ${newPaddingX}px`;
+
+            // Teo lại
+            btnNo.style.transform = `scale(${1 - clickCount * 0.05})`;
+
+            // Sau 6 click, Cho Dứt Nút lun! Ép chọn Yes 😈
+            if (clickCount >= 6) {
+                btnNo.style.display = "none";
+                btnYes.innerText = "Chỉ có thể bấm YES thôiiii mưahahah 😍!!!";
+                btnYes.style.width = "100%";
+                btnYes.style.fontSize = "3rem";
+            }
+        }
+
+        // T.Công Đồng ý: Xả Pháo Giấy , tắt Trang Cũ > Chạy Màn Mới Ăn Mừng  🎉 
+        function acceptLove() {
+            document.getElementById("question-view").style.display = "none";
+            document.getElementById("success-view").style.display = "flex";
+            triggerHeartRain();
+        }
+
+        function triggerHeartRain() {
+            const numRain = 80; 
+            for(let i = 0; i < numRain; i++) {
+                setTimeout(() => {
+                    let heart = document.createElement('div');
+                    heart.classList.add('rain-heart');
+                    heart.innerHTML = ['💕', '💖', '💗', '🎊', '🎉'][Math.floor(Math.random() * 5)];
+                    heart.style.left = Math.random() * 100 + 'vw';
+                    heart.style.animationDuration = (Math.random() * 1.5 + 2) + 's';
+                    heart.style.fontSize = (Math.random() * 25 + 15) + 'px';
+                    document.body.appendChild(heart);
+
+                    setTimeout(() => { heart.remove(); }, 4000); // clear memory UI RAM Drop 
+                }, i * 50); 
+            }
+        }
+    </script>
+</body>
+</html>
